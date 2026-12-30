@@ -84,8 +84,6 @@ async def granted_key_writer(
 
     if client is None:
         raise HTTPException(status_code=503, detail="MCP grants require a database.")
-    if data.object_permission is None or not grants.keys() <= set(data.object_permission.mcp_servers or ()):
-        raise HTTPException(status_code=400, detail="List each MCP grant's server ID in mcp_servers.")
     permission: Final = await prepare_object_permission_upsert(fields, None, client)
     pending: Final = UserAPIKeyAuth(
         user_role=effective_user_role(owner_role),

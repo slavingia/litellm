@@ -29609,6 +29609,10 @@ export interface components {
             agents?: string[] | null;
             /** Mcp Access Groups */
             mcp_access_groups?: string[] | null;
+            /** Mcp Auth Profiles */
+            mcp_auth_profiles?: {
+                [key: string]: string;
+            } | null;
             /** Mcp Servers */
             mcp_servers?: string[] | null;
             /** Mcp Tool Permissions */
@@ -48476,7 +48480,7 @@ export interface components {
             mcp_access_groups?: string[] | null;
             /**
              * Mcp Auth Profiles
-             * @description Proxy admins can map a listed MCP server ID to a configured profile or default. Omit to inherit.
+             * @description Proxy admins can map an MCP server ID to a configured profile or default. Omit to inherit.
              */
             mcp_auth_profiles?: {
                 [key: string]: string;

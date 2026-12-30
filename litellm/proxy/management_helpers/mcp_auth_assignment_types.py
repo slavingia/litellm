@@ -1,6 +1,6 @@
 """What a request asks of a holder's account map, what a check answers, and the errors a refusal becomes."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final, TypeAlias
 
@@ -16,7 +16,6 @@ from litellm.types.proxy.management_endpoints.request_base import (
 )
 
 _SENT: Final[TypeAdapter[Mapping[str, str] | None]] = TypeAdapter(Mapping[str, str] | None)
-SERVER_LIST: Final[TypeAdapter[Sequence[str] | None]] = TypeAdapter(Sequence[str] | None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +41,6 @@ class StoredGrant:
     """What a holder's permission row has now. No row, or no map, is an empty map."""
 
     assignment: Mapping[str, str] | StoredProfileGrantError
-    mcp_servers: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,13 +64,11 @@ class UnknownServer:
 
 
 @dataclass(frozen=True, slots=True)
-class UnlistedServer:
-    """The server is not in the holder's mcp_servers after this edit."""
-
-    server_id: str
+class NoServerList:
+    pass
 
 
-AssignmentRefusal: TypeAlias = NotProxyAdmin | UnknownServer | UnlistedServer | ProfileRefusal
+AssignmentRefusal: TypeAlias = NotProxyAdmin | UnknownServer | NoServerList | ProfileRefusal
 
 
 class AssignmentNotSaved(HTTPException):
@@ -107,9 +103,10 @@ def refusal_error(refusal: AssignmentRefusal) -> HTTPException:
             return HTTPException(status_code=403, detail="Only a proxy admin can set mcp_auth_profiles.")
         case UnknownServer(server_id=server_id):
             return _bad_request(f"MCP server '{server_id}' does not exist")
-        case UnlistedServer(server_id=server_id):
+        case NoServerList():
             return _bad_request(
-                f"Add MCP server '{server_id}' to object_permission.mcp_servers to assign it an account"
+                "This key has no MCP server list of its own, so setting an account could remove its access to other "
+                "servers. Send object_permission.mcp_servers with every server the key should keep."
             )
         case _:
             return _bad_request(unusable_profile_detail(refusal))
